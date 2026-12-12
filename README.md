@@ -1,3 +1,5 @@
+<img src="logo.svg" width="96" alt="AkuKit logosu">
+
 # AkuKit
 
 Frontend geliştiricilerin her gün lazım olan küçük araçları tek menüde. Kurulum yok, bağımlılık yok, veriler tarayıcıdan çıkmaz.
@@ -21,7 +23,7 @@ Frontend geliştiricilerin her gün lazım olan küçük araçları tek menüde.
 
 - Gruplu kenar menü ve favoriler
 - `Ctrl K` / `⌘ K` ile komut paleti
-- Açık ve koyu tema
+- Açık ve koyu tema, tam ekran dalga geçişi
 - Türkçe ve İngilizce arayüz
 - Mobil uyumlu
 

@@ -2,6 +2,7 @@ import { strings } from "./lib/i18n.js";
 import { designTools } from "./tools/design.js";
 import { textTools } from "./tools/text.js";
 import { el, store, button } from "./ui.js";
+import { sweep } from "./wave.js";
 
 const tools = [...designTools, ...textTools];
 const $ = (selector) => document.querySelector(selector);
@@ -66,9 +67,8 @@ function renderView() {
 
 function render() {
   document.documentElement.lang = lang;
-  document.documentElement.dataset.theme = theme;
   for (const node of document.querySelectorAll("[data-t]")) node.textContent = t()[node.dataset.t];
-  $("#theme").textContent = theme === "dark" ? t().light : t().dark;
+  paintTheme();
   $("#lang").textContent = t().other;
   query.placeholder = t().search;
   query.setAttribute("aria-label", t().search);
@@ -137,15 +137,28 @@ addEventListener("hashchange", () => {
 palette.onclick = (event) => event.target === palette && palette.close();
 $("#openPalette").onclick = openPalette;
 $("#menuToggle").onclick = () => setMenu(!document.body.classList.contains("menu-open"));
-$("#theme").onclick = () => {
-  theme = theme === "dark" ? "light" : "dark";
-  store.set("theme", theme);
-  render();
-};
-$("#lang").onclick = () => {
+function translate() {
+  const fields = () => [...view.querySelectorAll("input, textarea")];
+  const values = fields().map((node) => node.value);
   lang = lang === "tr" ? "en" : "tr";
   store.set("lang", lang);
   render();
-};
+  const restored = fields();
+  restored.forEach((node, index) => (node.value = values[index]));
+  restored.forEach((node) => node.dispatchEvent(new Event("input", { bubbles: true })));
+}
+
+function paintTheme() {
+  document.documentElement.dataset.theme = theme;
+  $("#theme").textContent = theme === "dark" ? t().light : t().dark;
+}
+
+$("#theme").onclick = () =>
+  sweep(() => {
+    theme = theme === "dark" ? "light" : "dark";
+    store.set("theme", theme);
+    paintTheme();
+  });
+$("#lang").onclick = () => sweep(translate);
 
 render();

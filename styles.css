@@ -359,3 +359,72 @@ dialog::backdrop {
   white-space: nowrap;
   padding-inline: 0.4rem;
 }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.brand img {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.7rem;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+#wave {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: #120f45;
+  visibility: hidden;
+}
+
+#wave.active {
+  visibility: visible;
+}
+
+#wave > img {
+  width: clamp(6rem, 18vw, 10rem);
+  filter: drop-shadow(0 0 2rem rgb(79 227 255 / 0.45));
+}
+
+.crest {
+  position: absolute;
+  left: 0;
+  width: 200%;
+  height: 9rem;
+  fill: #120f45;
+  animation: drift 1.3s linear infinite;
+  animation-play-state: paused;
+}
+
+.crest.back {
+  fill: #3b2fd6;
+  opacity: 0.75;
+  animation-duration: 0.9s;
+}
+
+.crest.top {
+  bottom: calc(100% - 1px);
+}
+
+.crest.bottom {
+  top: calc(100% - 1px);
+  scale: 1 -1;
+}
+
+#wave.active .crest {
+  animation-play-state: running;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
