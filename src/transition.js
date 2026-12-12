@@ -2,7 +2,7 @@ let busy = false;
 
 export async function reveal(origin, apply) {
   if (busy) return;
-  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
+  if (!document.startViewTransition) return apply();
   const box = origin.getBoundingClientRect();
   const x = box.left + box.width / 2;
   const y = box.top + box.height / 2;
