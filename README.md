@@ -23,7 +23,7 @@ Frontend geliştiricilerin her gün lazım olan küçük araçları tek menüde.
 
 - Gruplu kenar menü ve favoriler
 - `Ctrl K` / `⌘ K` ile komut paleti
-- Açık ve koyu tema, butondan yayılan dairesel geçiş
+- Açık ve koyu tema, tema ve dil için ayrı geçiş animasyonları
 - Türkçe ve İngilizce arayüz
 - Mobil uyumlu
 

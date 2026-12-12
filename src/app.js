@@ -2,7 +2,7 @@ import { strings } from "./lib/i18n.js";
 import { designTools } from "./tools/design.js";
 import { textTools } from "./tools/text.js";
 import { el, store, button } from "./ui.js";
-import { reveal } from "./transition.js";
+import { reveal, slide } from "./transition.js";
 
 const tools = [...designTools, ...textTools];
 const $ = (selector) => document.querySelector(selector);
@@ -159,6 +159,6 @@ $("#theme").onclick = (event) =>
     store.set("theme", theme);
     paintTheme();
   });
-$("#lang").onclick = (event) => reveal(event.currentTarget, translate);
+$("#lang").onclick = () => slide(translate);
 
 render();
