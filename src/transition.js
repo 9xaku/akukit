@@ -29,13 +29,6 @@ export function reveal(origin, apply) {
   return play(apply, { new: { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] } }, 700);
 }
 
-export function slide(apply) {
-  return play(
-    apply,
-    {
-      old: { transform: ["translateX(0)", "translateX(-100%)"] },
-      new: { transform: ["translateX(100%)", "translateX(0)"] },
-    },
-    750,
-  );
+export function fade(apply) {
+  return play(apply, { new: { opacity: [0, 1], filter: ["blur(4px)", "blur(0px)"] } }, 350);
 }
