@@ -1,0 +1,11 @@
+{
+  "name": "akukit",
+  "version": "1.0.0",
+  "description": "Frontend geliştiriciler için menülü, bağımlılıksız araç kutusu",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 5173"
+  }
+}
