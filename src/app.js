@@ -2,7 +2,7 @@ import { strings } from "./lib/i18n.js";
 import { designTools } from "./tools/design.js";
 import { textTools } from "./tools/text.js";
 import { el, store, button } from "./ui.js";
-import { sweep } from "./wave.js";
+import { reveal } from "./transition.js";
 
 const tools = [...designTools, ...textTools];
 const $ = (selector) => document.querySelector(selector);
@@ -153,12 +153,12 @@ function paintTheme() {
   $("#theme").textContent = theme === "dark" ? t().light : t().dark;
 }
 
-$("#theme").onclick = () =>
-  sweep(() => {
+$("#theme").onclick = (event) =>
+  reveal(event.currentTarget, () => {
     theme = theme === "dark" ? "light" : "dark";
     store.set("theme", theme);
     paintTheme();
   });
-$("#lang").onclick = () => sweep(translate);
+$("#lang").onclick = (event) => reveal(event.currentTarget, translate);
 
 render();
