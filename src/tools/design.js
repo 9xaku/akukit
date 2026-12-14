@@ -4,6 +4,7 @@ import { el, field, result, button, copy, store } from "../ui.js";
 
 function renk(root, t) {
   const picker = el("input", { type: "color" });
+  picker.dataset.derived = "true";
   const hex = el("input", { className: "code", value: store.get("color", "#3b2fd6") });
   const info = result();
   const swatches = el("div", { className: "swatches" });
@@ -91,7 +92,7 @@ function clamp(root, t) {
 }
 
 export const designTools = [
-  { id: "renk", group: "design", render: renk },
+  { id: "renk", group: "design", render: renk, reset: () => store.set("color", "#3b2fd6") },
   { id: "kontrast", group: "design", render: kontrast },
   { id: "clamp", group: "design", render: clamp },
 ];

@@ -18,6 +18,11 @@ Frontend geliştiricilerin her gün lazım olan küçük araçları tek menüde.
 | Veri | JWT çözücü | Header ve payload okur, imza doğrulamaz |
 | Metin | Slug üretici | Türkçe karakter destekli |
 | Metin | Metin sayacı | Karakter, kelime, satır, okuma süresi |
+| Tasarım | Gradyan üretici | Doğrusal, dairesel, konik gradyan |
+| Tasarım | Gölge editörü | Canlı önizlemeli `box-shadow` |
+| Veri | Regex deneme | Eşleşme ve gruplar, uzun süren desen durdurulur |
+| Veri | Zaman çevirici | Unix zamanı ve tarih dönüşümü |
+| Veri | Parola ve UUID | Tarayıcının güvenli rastgele üreteci |
 
 ## Özellikler
 
@@ -26,6 +31,8 @@ Frontend geliştiricilerin her gün lazım olan küçük araçları tek menüde.
 - Açık ve koyu tema, tema ve dil için ayrı geçiş animasyonları
 - Türkçe ve İngilizce arayüz
 - Mobil uyumlu
+- İlk açılıştan sonra çevrimdışı çalışır
+- Araçlar arasında geçerken girdiler korunur
 
 ## Çalıştırma
 
@@ -46,10 +53,13 @@ Ayrıntılar için [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Yol haritası
 
-- [ ] Gradyan üretici
-- [ ] Regex deneme alanı
-- [ ] Box shadow editörü
-- [ ] Çevrimdışı kullanım (PWA)
+- [x] Gradyan üretici
+- [x] Regex deneme alanı
+- [x] Box shadow editörü
+- [x] Çevrimdışı kullanım (PWA)
+- [ ] Ayarları paylaşılabilir bağlantı
+- [ ] Cron ifadesi açıklayıcı
+- [ ] Görsel boyutlandırıcı
 
 ## Lisans
 

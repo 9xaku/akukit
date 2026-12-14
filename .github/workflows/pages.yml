@@ -27,7 +27,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir site && cp -r index.html styles.css logo.svg src site/
+      - run: mkdir site && cp -r index.html styles.css logo.svg manifest.webmanifest sw.js icons src site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

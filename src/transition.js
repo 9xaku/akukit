@@ -6,8 +6,11 @@ async function play(apply, layers, duration) {
   busy = true;
   try {
     const transition = document.startViewTransition(apply);
-    await transition.ready;
-    for (const [layer, keyframes] of Object.entries(layers)) {
+    const ready = await transition.ready.then(
+      () => true,
+      () => false,
+    );
+    if (ready) for (const [layer, keyframes] of Object.entries(layers)) {
       document.documentElement.animate(keyframes, {
         duration,
         easing: "cubic-bezier(0.65, 0, 0.35, 1)",

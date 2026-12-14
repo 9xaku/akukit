@@ -32,6 +32,7 @@ export function toast(message) {
 }
 
 export async function copy(text, t) {
+  if (!text) return toast(t.nothing);
   try {
     await navigator.clipboard.writeText(text);
     toast(t.copied);

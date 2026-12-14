@@ -20,12 +20,27 @@ function transformer(root, t, { actions, live, sample = "" }) {
     }
   };
 
+  const mode = el("input", { type: "hidden" });
+  mode.oninput = () => mode.value && run(actions[Number(mode.value)]);
+
   const bar = el("div", { className: "actions" });
-  for (const action of actions) bar.append(button(t[action.label], () => run(action), "primary"));
+  for (const [index, action] of actions.entries()) {
+    const start = () => {
+      mode.value = String(index);
+      run(action);
+    };
+    bar.append(button(t[action.label], start, "primary"));
+  }
   bar.append(button(t.copy, () => copy(last, t)));
-  input.oninput = () => (live ? run(actions[0]) : ((last = ""), info.show("")));
+  input.oninput = (event) => {
+    if (live) return run(actions[0]);
+    if (!event.isTrusted) return;
+    mode.value = "";
+    last = "";
+    info.show("");
+  };
   if (live) bar.replaceChildren(button(t.copy, () => copy(last, t), "primary"));
-  root.append(el("div", { className: "grid" }, field(t.input, input), field(t.output, info.node)), bar);
+  root.append(el("div", { className: "grid" }, field(t.input, input), field(t.output, info.node)), mode, bar);
   if (live) run(actions[0]);
 }
 
@@ -50,10 +65,18 @@ const base64 = (root, t) => {
   });
 };
 
+function describeJwt(token, t) {
+  const body = JSON.stringify(token, null, 2);
+  const { exp } = token.payload ?? {};
+  if (!Number.isFinite(exp)) return body;
+  const state = exp * 1000 > Date.now() ? t.valid : t.expired;
+  return `${state}: ${new Date(exp * 1000).toLocaleString()}\n\n${body}`;
+}
+
 const jwt = (root, t) =>
   transformer(root, t, {
     live: true,
-    actions: [{ run: (v) => JSON.stringify(decodeJwt(v), null, 2), error: () => t.badJwt }],
+    actions: [{ run: (v) => describeJwt(decodeJwt(v), t), error: () => t.badJwt }],
   });
 
 const slug = (root, t) =>

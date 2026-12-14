@@ -8,17 +8,15 @@ export function encodeBase64(text) {
 }
 
 export function decodeBase64(text) {
-  const bytes = Uint8Array.from(atob(text.trim()), (c) => c.charCodeAt(0));
+  const base = text.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+  const bytes = Uint8Array.from(atob(base.padEnd(Math.ceil(base.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
   return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 }
 
 export function decodeJwt(token) {
-  const parts = token.trim().split(".");
+  const parts = token.trim().replace(/^bearer\s+/i, "").split(".");
   if (parts.length !== 3) throw new Error("jwt");
-  const read = (part) => {
-    const base = part.replace(/-/g, "+").replace(/_/g, "/");
-    return JSON.parse(decodeBase64(base.padEnd(Math.ceil(base.length / 4) * 4, "=")));
-  };
+  const read = (part) => JSON.parse(decodeBase64(part));
   return { header: read(parts[0]), payload: read(parts[1]) };
 }
 
@@ -48,7 +46,7 @@ export function pxToRem(px, base = 16) {
 }
 
 export function fluidClamp(minSize, maxSize, minView, maxView, base = 16) {
-  if (maxView <= minView || maxSize < minSize || base <= 0) throw new Error("range");
+  if (minSize < 0 || minView < 0 || maxView <= minView || maxSize < minSize || base <= 0) throw new Error("range");
   const slope = (maxSize - minSize) / (maxView - minView);
   const start = minSize - slope * minView;
   return `clamp(${pxToRem(minSize, base)}rem, ${pxToRem(start, base)}rem + ${+(slope * 100).toFixed(4)}vw, ${pxToRem(maxSize, base)}rem)`;

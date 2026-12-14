@@ -1,10 +1,13 @@
 import { strings } from "./lib/i18n.js";
 import { designTools } from "./tools/design.js";
 import { textTools } from "./tools/text.js";
+import { extraTools } from "./tools/extra.js";
+import { slugify } from "./lib/tools.js";
 import { el, store, button } from "./ui.js";
 import { reveal, fade } from "./transition.js";
 
-const tools = [...designTools, ...textTools];
+const tools = [...designTools, ...textTools, ...extraTools];
+const drafts = new Map();
 const $ = (selector) => document.querySelector(selector);
 const menu = $("#menu");
 const view = $("#view");
@@ -13,8 +16,12 @@ const query = $("#query");
 const results = $("#results");
 
 let lang = store.get("lang", "tr") === "en" ? "en" : "tr";
-let theme = store.get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-let favorites = store.get("favorites", []);
+const preferred = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+const savedTheme = store.get("theme", preferred);
+let theme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : preferred;
+const savedFavorites = store.get("favorites", []);
+let favorites = Array.isArray(savedFavorites) ? savedFavorites.filter((id) => tools.some((tool) => tool.id === id)) : [];
+let shown;
 let matches = [];
 let selected = 0;
 
@@ -55,13 +62,47 @@ function toggleFavorite(id) {
   menu.querySelector(`.star[data-id="${id}"]`)?.focus();
 }
 
+const fields = () => [...view.querySelectorAll("input, textarea, select")];
+
+function saveDraft() {
+  if (!shown) return;
+  drafts.set(shown, fields().map((node) => (node.type === "checkbox" ? node.checked : node.value)));
+}
+
+function restoreDraft(id) {
+  const values = drafts.get(id);
+  if (!values) return;
+  const nodes = fields();
+  nodes.forEach((node, index) => {
+    if (node.type === "checkbox") node.checked = values[index];
+    else node.value = values[index];
+  });
+  for (const node of nodes) {
+    if (!node.dataset.derived) node.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}
+
+function resetView() {
+  drafts.delete(shown);
+  current().reset?.();
+  shown = undefined;
+  renderView();
+}
+
 function renderView() {
   const tool = current();
+  shown = tool.id;
   view.replaceChildren(
-    el("h1", { textContent: t()[tool.id] }),
+    el(
+      "header",
+      { className: "heading" },
+      el("h1", { textContent: t()[tool.id] }),
+      button(t().reset, resetView, "reset"),
+    ),
     el("p", { className: "lead", textContent: t()[tool.id + "Lead"] }),
   );
   tool.render(view, t());
+  restoreDraft(tool.id);
   document.title = `${t()[tool.id]} · AkuKit`;
 }
 
@@ -77,8 +118,8 @@ function render() {
 }
 
 function search() {
-  const needle = query.value.toLocaleLowerCase(lang).trim();
-  matches = tools.filter((tool) => `${t()[tool.id]} ${tool.id}`.toLocaleLowerCase(lang).includes(needle));
+  const needle = slugify(query.value);
+  matches = tools.filter((tool) => slugify(`${strings.tr[tool.id]} ${strings.en[tool.id]} ${tool.id}`).includes(needle));
   selected = Math.max(0, Math.min(selected, matches.length - 1));
   const rows = matches.map((tool, index) => {
     const row = el("li", { textContent: t()[tool.id], role: "option", onclick: () => open(tool) });
@@ -127,8 +168,13 @@ addEventListener("keydown", (event) => {
   }
 });
 
+menu.onclick = (event) => event.target.closest("a") && setMenu(false);
+
+addEventListener("keydown", (event) => event.key === "Escape" && setMenu(false));
+
 addEventListener("hashchange", () => {
   setMenu(false);
+  saveDraft();
   renderMenu();
   renderView();
   view.focus();
@@ -138,14 +184,10 @@ palette.onclick = (event) => event.target === palette && palette.close();
 $("#openPalette").onclick = openPalette;
 $("#menuToggle").onclick = () => setMenu(!document.body.classList.contains("menu-open"));
 function translate() {
-  const fields = () => [...view.querySelectorAll("input, textarea")];
-  const values = fields().map((node) => node.value);
+  saveDraft();
   lang = lang === "tr" ? "en" : "tr";
   store.set("lang", lang);
   render();
-  const restored = fields();
-  restored.forEach((node, index) => (node.value = values[index]));
-  restored.forEach((node) => node.dispatchEvent(new Event("input", { bubbles: true })));
 }
 
 function paintTheme() {
@@ -162,3 +204,5 @@ $("#theme").onclick = (event) =>
 $("#lang").onclick = () => fade(translate);
 
 render();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
